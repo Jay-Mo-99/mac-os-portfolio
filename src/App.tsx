@@ -1,0 +1,250 @@
+import { useEffect, useState } from "react";
+import { folders, profile, type Board, type Project } from "./data";
+import "./App.css";
+import torontoImg from "./assets/toronto-me.webp";
+import avatarImg from "./assets/avatar.webp";
+
+type Win =
+  | { kind: "folder"; id: string }
+  | { kind: "project"; id: string }
+  | { kind: "about" };
+
+const winKey = (w: Win) => (w.kind === "about" ? "about" : `${w.kind}:${w.id}`);
+
+const allProjects: Project[] = folders.flatMap((f) => f.projects);
+
+function useClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return now.toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+// 이모지면 글자로, 이미지 경로면 img로 보여줌
+function Glyph({ icon, alt, board }: { icon: string; alt: string; board?: Board }) {
+  const isImage = /[./]/.test(icon);
+  if (isImage && board) {
+    return (
+      <span className="glyph sign">
+        <img src={icon} alt={alt} />
+        <span
+          className="led"
+          style={{ left: board.left, top: board.top, width: board.width, height: board.height }}
+          aria-hidden="true"
+        >
+          {/* 같은 글씨를 두 번 이어 붙여서 끊김 없이 흐르게 함 */}
+          <span className="led-track">
+            <span>{board.text}&nbsp;&nbsp;★&nbsp;&nbsp;</span>
+            <span>{board.text}&nbsp;&nbsp;★&nbsp;&nbsp;</span>
+          </span>
+        </span>
+      </span>
+    );
+  }
+  return isImage ? (
+    <img className="glyph glyph-img" src={icon} alt={alt} />
+  ) : (
+    <span className="glyph">{icon}</span>
+  );
+}
+
+function Window({
+  title,
+  index,
+  onClose,
+  onFocus,
+  children,
+}: {
+  title: string;
+  index: number;
+  onClose: () => void;
+  onFocus: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="window"
+      style={{ zIndex: 10 + index, translate: `${index * 24}px ${index * 24}px` }}
+      onMouseDown={onFocus}
+    >
+      <div className="window-bar">
+        <div className="traffic">
+          <button className="dot red" aria-label="Close" onClick={onClose} />
+          <span className="dot yellow" />
+          <span className="dot green" />
+        </div>
+        <span className="window-title">{title}</span>
+      </div>
+      <div className="window-body">{children}</div>
+    </div>
+  );
+}
+
+function ProjectDetail({ p }: { p: Project }) {
+  return (
+    <article className="project">
+      <h2>{p.title}</h2>
+      <p className="subtitle">{p.subtitle}</p>
+      <ul className="chips">
+        {p.stack.map((s) => (
+          <li key={s}>{s}</li>
+        ))}
+      </ul>
+      <h3>Problem</h3>
+      <ul>{p.problem.map((t) => <li key={t}>{t}</li>)}</ul>
+      {p.diagram && (
+        <a href={p.diagram} target="_blank" rel="noreferrer" className="diagram">
+          <img src={p.diagram} alt={`${p.title} diagram`} />
+        </a>
+      )}
+      {p.cause && (
+        <>
+          <h3>Cause</h3>
+          <ul>{p.cause.map((t) => <li key={t}>{t}</li>)}</ul>
+        </>
+      )}
+      <h3>Solution</h3>
+      <ul>{p.solution.map((t) => <li key={t}>{t}</li>)}</ul>
+      <h3>Result</h3>
+      <ul className="results">{p.result.map((t) => <li key={t}>{t}</li>)}</ul>
+      {p.note && <p className="note">{p.note}</p>}
+      {p.links && (
+        <p className="links">
+          {p.links.map((l) => (
+            <a key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>
+          ))}
+        </p>
+      )}
+    </article>
+  );
+}
+
+export default function App() {
+  const clock = useClock();
+  const [wins, setWins] = useState<Win[]>([]);
+
+  const open = (w: Win) =>
+    setWins((prev) => [...prev.filter((x) => winKey(x) !== winKey(w)), w]);
+  const close = (w: Win) =>
+    setWins((prev) => prev.filter((x) => winKey(x) !== winKey(w)));
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setWins((prev) => prev.slice(0, -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div className="desktop">
+      <header className="menubar">
+        <span className="brand">● {profile.name}</span>
+        <button onClick={() => open({ kind: "about" })}>About</button>
+        <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+        <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href={`mailto:${profile.email}`}>Contact</a>
+        <span className="clock">{clock}</span>
+      </header>
+
+      <section className="hello">
+        <p className="status">● Open to web design &amp; frontend roles · {profile.location}</p>
+        <h1>Hi, I'm Jay.</h1>
+        <p>{profile.about[0]}</p>
+      </section>
+
+      <main className="icons">
+        {folders.map((f) => (
+          <button
+            key={f.id}
+            className="icon"
+            onClick={() =>
+              f.projects.length === 1
+                ? open({ kind: "project", id: f.projects[0].id })
+                : open({ kind: "folder", id: f.id })
+            }
+          >
+            <Glyph icon={f.icon} alt={f.label} board={f.board} />
+            <span className="label">{f.label}</span>
+          </button>
+        ))}
+        <button className="icon" onClick={() => open({ kind: "about" })}>
+          <Glyph icon={avatarImg} alt="Jay's avatar" />
+          <span className="label">About Me</span>
+        </button>
+      </main>
+
+      <aside className="sticky">
+        <strong>🚧 Work in progress</strong>
+        <p>More projects (Shelfie, Blink-FIT) are moving in soon.</p>
+      </aside>
+
+      {wins.map((w, i) => {
+        const focus = () => open(w);
+        const onClose = () => close(w);
+        if (w.kind === "about") {
+          return (
+            <Window key="about" title="About Me" index={i} onClose={onClose} onFocus={focus}>
+              <article className="project">
+                <img className="about-photo" src={torontoImg} alt="Jay on the Toronto waterfront, looking up at the sky" />
+                <h2>{profile.name}</h2>
+                <p className="subtitle">{profile.role} · {profile.location}</p>
+                {profile.about.map((t) => <p key={t}>{t}</p>)}
+                <h3>Stack</h3>
+                <ul className="chips">{profile.stack.map((s) => <li key={s}>{s}</li>)}</ul>
+                <h3>Links</h3>
+                <p>
+                  <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+                  {" · "}
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                  {" · "}
+                  <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
+                  {" · "}
+                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+                </p>
+              </article>
+            </Window>
+          );
+        }
+        if (w.kind === "folder") {
+          const f = folders.find((x) => x.id === w.id)!;
+          return (
+            <Window key={winKey(w)} title={f.label} index={i} onClose={onClose} onFocus={focus}>
+              <div className="files">
+                {f.projects.map((p) => (
+                  <button key={p.id} className="file" onClick={() => open({ kind: "project", id: p.id })}>
+                    <Glyph icon={p.icon} alt={p.title} />
+                    <span className="label">{p.title}</span>
+                    <span className="hint">{p.subtitle}</span>
+                  </button>
+                ))}
+              </div>
+            </Window>
+          );
+        }
+        const p = allProjects.find((x) => x.id === w.id)!;
+        return (
+          <Window key={winKey(w)} title={p.title} index={i} onClose={onClose} onFocus={focus}>
+            <ProjectDetail p={p} />
+          </Window>
+        );
+      })}
+
+      <nav className="dock">
+        <button onClick={() => open({ kind: "folder", id: "st-timothy" })} title="St. Timothy"><Glyph icon={folders[0].icon} alt="St. Timothy" /></button>
+        <button onClick={() => open({ kind: "about" })} title="About Me"><Glyph icon={avatarImg} alt="About Me" /></button>
+        <a href={profile.github} target="_blank" rel="noreferrer" title="GitHub">🐙</a>
+        <a href={`mailto:${profile.email}`} title="Contact">✉️</a>
+      </nav>
+    </div>
+  );
+}
