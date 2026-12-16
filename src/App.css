@@ -226,3 +226,16 @@
 .project .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .project .links a { padding: 6px 12px; border-radius: 999px; background: #9a5c86; color: #fff; font-size: 13px; text-decoration: none; }
 .project .links a:hover { background: #7d466b; }
+
+/* 본문 중간 이미지: width가 100%보다 작으면 가운데, 캡션은 바로 아래 */
+.figure { margin: 8px auto 12px; max-width: 100%; }
+.figure .diagram.shot { margin: 0; }
+.figure figcaption { margin-top: 6px; font-size: 13px; text-align: center; opacity: .7; }
+
+/* 본문 속 다른 프로젝트 링크 (누르면 그 창이 열림) */
+.xref {
+  background: none; border: 0; padding: 0;
+  font: inherit; color: #9a5c86; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.xref:hover { color: #7d466b; }
+.project .subtitle a { color: inherit; text-underline-offset: 2px; }

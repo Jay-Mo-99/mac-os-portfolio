@@ -3,10 +3,13 @@ import signImg from "./assets/sign.webp";
 
 export type Project = {
   id: string;
-  title: string;
-  subtitle: string;
+  title: string; // 폴더 안 파일 이름 + 창 제목
+  heading?: string; // 본문 맨 위 제목 (없으면 title)
+  subtitle: string; // 폴더 안 설명. meta가 없으면 본문 제목 아래에도 표시
+  meta?: (string | Link)[]; // 본문 제목 아래 줄. " · "로 이어서 표시 (Link는 새 탭)
+  xrefs?: Record<string, string>; // 본문 속 글자 → 그 프로젝트 창 열기 (예: "Email to WP": "email-to-wp")
   icon: string; // 이모지 또는 이미지 (import한 경로)
-  stack: string[];
+  stack: string[]; // 비어 있으면 칩 줄을 안 보여줌
   problem: Content;
   cause?: Content;
   diagram?: string; // public 폴더 기준 경로. 항상 본문 맨 위(Problem 앞)에 표시
@@ -21,15 +24,22 @@ export type Project = {
 };
 
 // 번호 항목: "label → title" 줄 + 하위 항목 + "→ outcome" 결론 줄 (title, points, outcome은 선택)
-export type Step = { label: string; title?: string; points?: string[]; outcome?: string };
+// images는 하위 항목 바로 아래에 표시
+export type Step = { label: string; title?: string; points?: string[]; images?: Figure[]; outcome?: string };
 
 // Notion 문서 형식의 목록. numbered면 1, 2, 3 / sub가 "letter"면 하위 항목이 a, b, c (아니면 불릿)
-export type ItemGroup = { numbered?: boolean; sub?: "letter"; items: (string | Step)[] };
+// bold면 title 없는 항목 이름도 굵게
+export type ItemGroup = { numbered?: boolean; sub?: "letter"; bold?: boolean; items: (string | Step)[] };
 
 // string[]은 일반 불릿, ItemGroup은 위 형식대로 표시
 export type Content = string[] | ItemGroup;
 
 export type Shot = { src: string; alt: string }; // public 폴더 기준 경로
+
+// 본문 중간 이미지. width 기본 100%, 100%보다 작으면 가운데 정렬
+export type Figure = Shot & { width?: string; caption?: string };
+
+export type Link = { label: string; url: string };
 
 export type Board = { left: string; top: string; width: string; height: string; text: string };
 
@@ -51,26 +61,104 @@ export const folders: Folder[] = [
       {
         id: "redesign",
         title: "Website Redesign",
-        subtitle: "Figma wireframes → responsive WordPress pages, 87% engagement",
+        heading: "St. Timothy Website Redesign",
+        subtitle: "Visitors grew from 283 to 921 (3.3x)",
+        meta: [
+          "Web design, WordPress build",
+          "Logo by the church's rector",
+          "2026",
+          { label: "Live site", url: "https://sttimothy.ca" },
+        ],
+        xrefs: { "Email to WP": "email-to-wp" },
         icon: "🎨",
-        stack: ["Figma", "WordPress", "Elementor", "Rank Math", "Google Site Kit"],
-        problem: [
-          "The church site was hard to navigate on mobile and ranked on page 2 of Google.",
-          "Office staff needed to keep 30+ programs and events up to date without breaking layouts.",
-        ],
-        solution: [
-          "Redesigned responsive pages in WordPress Elementor from my Figma wireframes, keeping the brand visually consistent.",
-          "Turned the Get Involved page into a filterable gallery with taxonomies and PHP hooks.",
-          "Optimized SEO with Rank Math and tracked results in Google Site Kit (GA4, Search Console).",
-          "Produced 45+ videos and graphics (highlight clips, shorts, thumbnails, posters) for YouTube and the site.",
-        ],
-        result: [
-          "Google search clicks +67%",
-          "Average ranking moved from page 2 to page 1",
-          "Get Involved page engagement 87%",
-          "11K+ video views, 32K+ thumbnail impressions",
-        ],
-        links: [{ label: "Live site", url: "https://sttimothy.ca/" }],
+        stack: [],
+        diagram: "/screenshots/before-after-desktop.png",
+        diagramAlt:
+          "Homepage before and after on desktop. Before: an altar photo with a dark caption box and no buttons. After: the church building at dusk with \"You belong here at St. Timothy's\", service times, and Visit and Get Involved buttons.",
+        problem: {
+          numbered: true,
+          bold: true,
+          items: [
+            {
+              label: "No call to action on the landing page",
+              points: ["Visitors weren't guided to key actions, like attending a service or joining an event"],
+            },
+            {
+              label: "Scattered program information",
+              points: ["Shared through a notice board, flyers, word of mouth, and separate web pages"],
+            },
+            {
+              label: "No consistent design",
+              points: [
+                "10 different header designs across the site",
+                "Colors, fonts, and other design elements varied from page to page",
+              ],
+            },
+          ],
+        },
+        solution: {
+          numbered: true,
+          bold: true,
+          items: [
+            {
+              label: "Added CTAs and rebuilt the landing page",
+              points: [
+                "Put Visit and Get Involved buttons on the first screen",
+                "Kept only key information: services, events, YouTube, donations, and Q&A",
+              ],
+            },
+            {
+              label: "Brought every program into Get Involved",
+              points: [
+                "Sorted programs into Learning, Community, Volunteering, and Children, with one post format built in ACF",
+                "Built Email to WP to turn seasonal guides into post drafts",
+              ],
+              images: [
+                {
+                  src: "/screenshots/program-info-system.png",
+                  alt: "Diagram: 1. Program information from a notice board, word of mouth, paper flyers, and scattered web pages is collected in one place, Get Involved, which uses one post format built with ACF. 2. Programs are sorted into 4 categories: Learning, Community, Volunteering, and Children. 3. The seasonal guide (Fall, Winter) is emailed to Email to WP (AI automation). 4. Email to WP creates post drafts in Get Involved.",
+                },
+              ],
+            },
+            {
+              label: "Unified the design around the new logo",
+              points: [
+                "Cut 10 header designs to 2",
+                "Set one color and font system, and raised body text contrast from 4.2:1 to 7:1 for easier reading",
+              ],
+              images: [
+                {
+                  src: "/screenshots/wireframe-preview.png",
+                  alt: "Grayscale homepage wireframe for desktop and mobile: \"You belong here at St. Timothy's\" hero with service times and Visit and Get Involved buttons, followed by a \"What's happening\" section listing weekly services.",
+                  width: "65%",
+                  caption: "Early wireframe, generated with Relume, then adapted and built in WordPress.",
+                },
+              ],
+            },
+          ],
+        },
+        result: {
+          numbered: true,
+          bold: true,
+          items: [
+            {
+              label: "Visitors grew from 283 to 921 (3.3x)",
+              points: [
+                "Google Search clicks more than doubled, from 135 to 296",
+                "Driven by the redesign, SEO, and new content together",
+              ],
+            },
+            {
+              label: "86% engagement rate on Get Involved",
+              points: ["Higher than the homepage (64%), and a brand new page that reached the top 5"],
+            },
+            {
+              label: "8 of the 10 most viewed pages were ones I built or redesigned",
+              points: ["Including the homepage, worship, Get Involved, and event pages"],
+            },
+          ],
+        },
+        note: "Source: Google Site Kit, Jul vs. Dec 2026 (28-day periods). Engagement and page rankings as of Dec 2026.",
       },
       {
         id: "email-to-wp",

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { folders, profile, type Board, type Content, type Project, type Shot } from "./data";
+import { folders, profile, type Board, type Content, type Figure, type Project, type Shot } from "./data";
 import "./App.css";
 import torontoImg from "./assets/toronto-me.webp";
 import avatarImg from "./assets/avatar.webp";
@@ -88,10 +88,26 @@ function Window({
   );
 }
 
+// 본문 중간 이미지 (+ 캡션). 클릭하면 새 탭에서 크게
+function Figures({ list }: { list: Figure[] }) {
+  return list.map((f) => (
+    <figure key={f.src} className="figure" style={f.width ? { width: f.width } : undefined}>
+      <a href={f.src} target="_blank" rel="noreferrer" className="diagram shot">
+        <img src={f.src} alt={f.alt} loading="lazy" />
+      </a>
+      {f.caption && <figcaption>{f.caption}</figcaption>}
+    </figure>
+  ));
+}
+
+type Txt = (t: string) => React.ReactNode;
+const plain: Txt = (t) => t;
+
 // string[]이면 일반 불릿. ItemGroup이면 numbered(1, 2, 3) / sub(a, b 또는 불릿) 형식대로 표시
-function ItemList({ content, className }: { content: Content; className?: string }) {
+// text: 글자 안의 xref를 링크로 바꿔서 보여주는 함수
+function ItemList({ content, className, text = plain }: { content: Content; className?: string; text?: Txt }) {
   if (Array.isArray(content)) {
-    return <ul className={className}>{content.map((t) => <li key={t}>{t}</li>)}</ul>;
+    return <ul className={className}>{content.map((t) => <li key={t}>{text(t)}</li>)}</ul>;
   }
   const Tag = content.numbered ? "ol" : "ul";
   const cls = ["steps", content.sub === "letter" && "lettered"].filter(Boolean).join(" ");
@@ -99,17 +115,20 @@ function ItemList({ content, className }: { content: Content; className?: string
     <Tag className={cls}>
       {content.items.map((s) =>
         typeof s === "string" ? (
-          <li key={s}>{s}</li>
+          <li key={s}>{text(s)}</li>
         ) : (
           <li key={s.label}>
             {s.title ? (
               <>
                 <strong>{s.label}</strong> → {s.title}
               </>
+            ) : content.bold ? (
+              <strong>{s.label}</strong>
             ) : (
               s.label
             )}
-            {s.points && <ul>{s.points.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {s.points && <ul>{s.points.map((t) => <li key={t}>{text(t)}</li>)}</ul>}
+            {s.images && <Figures list={s.images} />}
             {s.outcome && <p className="outcome">→ {s.outcome}</p>}
           </li>
         ),
@@ -118,7 +137,25 @@ function ItemList({ content, className }: { content: Content; className?: string
   );
 }
 
-function ProjectDetail({ p }: { p: Project }) {
+// xrefs에 있는 글자를 누르면 그 프로젝트 창이 열리게
+function linkify(refs: Record<string, string> | undefined, onOpen: (id: string) => void): Txt {
+  const keys = Object.keys(refs ?? {});
+  if (!refs || keys.length === 0) return plain;
+  const re = new RegExp(`(${keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`);
+  return (t) =>
+    t.split(re).map((part, i) =>
+      i % 2 ? (
+        <button key={i} type="button" className="xref" onClick={() => onOpen(refs[part])}>
+          {part}
+        </button>
+      ) : (
+        part
+      ),
+    );
+}
+
+function ProjectDetail({ p, onOpen }: { p: Project; onOpen: (id: string) => void }) {
+  const text = linkify(p.xrefs, onOpen);
   const diagram = p.diagram && (
     <a href={p.diagram} target="_blank" rel="noreferrer" className="diagram">
       <img src={p.diagram} alt={p.diagramAlt ?? `${p.title} diagram`} />
@@ -132,32 +169,43 @@ function ProjectDetail({ p }: { p: Project }) {
     ));
   return (
     <article className="project">
-      <h2>{p.title}</h2>
-      <p className="subtitle">{p.subtitle}</p>
-      <ul className="chips">
-        {p.stack.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ul>
+      <h2>{p.heading ?? p.title}</h2>
+      <p className="subtitle">
+        {p.meta
+          ? p.meta.map((m, i) => (
+              <span key={i}>
+                {i > 0 && " · "}
+                {typeof m === "string" ? m : <a href={m.url} target="_blank" rel="noreferrer">{m.label}</a>}
+              </span>
+            ))
+          : p.subtitle}
+      </p>
+      {p.stack.length > 0 && (
+        <ul className="chips">
+          {p.stack.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ul>
+      )}
       {diagram}
       <h3>Problem</h3>
       {shots(p.problemImages)}
-      <ItemList content={p.problem} />
+      <ItemList content={p.problem} text={text} />
       {p.cause && (
         <>
           <h3>Cause</h3>
-          <ItemList content={p.cause} />
+          <ItemList content={p.cause} text={text} />
         </>
       )}
       <h3>Solution</h3>
-      <ItemList content={p.solution} />
+      <ItemList content={p.solution} text={text} />
       <h3>Result</h3>
       {shots(p.resultImages)}
-      <ItemList content={p.result} className="results" />
+      <ItemList content={p.result} className="results" text={text} />
       {p.improvement && (
         <>
           <h3>Improvement</h3>
-          <ItemList content={p.improvement} />
+          <ItemList content={p.improvement} text={text} />
         </>
       )}
       {p.note && <p className="note">{p.note}</p>}
@@ -279,7 +327,7 @@ export default function App() {
         const p = allProjects.find((x) => x.id === w.id)!;
         return (
           <Window key={winKey(w)} title={p.title} index={i} onClose={onClose} onFocus={focus}>
-            <ProjectDetail p={p} />
+            <ProjectDetail p={p} onOpen={(id) => open({ kind: "project", id })} />
           </Window>
         );
       })}
