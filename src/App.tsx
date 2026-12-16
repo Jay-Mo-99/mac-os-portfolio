@@ -56,6 +56,24 @@ function Glyph({ icon, alt, board }: { icon: string; alt: string; board?: Board 
   );
 }
 
+// GitHub 공식 마크 (Octicons mark-github). 옆 3D 이모지와 맞게 위에서 빛 받는 그라데이션
+function GitHubMark() {
+  return (
+    <svg className="dock-svg" viewBox="0 0 16 16" aria-hidden="true">
+      <defs>
+        <linearGradient id="gh-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5058" />
+          <stop offset="1" stopColor="#0d1117" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="url(#gh-fill)"
+        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+      />
+    </svg>
+  );
+}
+
 function Window({
   title,
   index,
@@ -333,10 +351,12 @@ export default function App() {
       })}
 
       <nav className="dock">
-        <button onClick={() => open({ kind: "folder", id: "st-timothy" })} title="St. Timothy"><Glyph icon={folders[0].icon} alt="St. Timothy" /></button>
-        <button onClick={() => open({ kind: "about" })} title="About Me"><Glyph icon={avatarImg} alt="About Me" /></button>
-        <a href={profile.github} target="_blank" rel="noreferrer" title="GitHub">🐙</a>
-        <a href={`mailto:${profile.email}`} title="Contact">✉️</a>
+        {/* data-label: hover하면 위에 뜨는 유리 라벨 */}
+        <a href={profile.resume} target="_blank" rel="noreferrer" data-label="Resume" aria-label="Resume">📄</a>
+        <a href={profile.github} target="_blank" rel="noreferrer" data-label="GitHub" aria-label="GitHub">
+          <GitHubMark />
+        </a>
+        <a href={`mailto:${profile.email}`} data-label="Contact" aria-label="Contact">✉️</a>
       </nav>
     </div>
   );
