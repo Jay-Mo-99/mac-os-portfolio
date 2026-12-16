@@ -74,6 +74,25 @@ function GitHubMark() {
   );
 }
 
+// LinkedIn 공식 "in" 로고. GitHub 마크처럼 위에서 빛 받는 그라데이션
+function LinkedInMark() {
+  return (
+    <svg className="dock-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <linearGradient id="li-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2a9df0" />
+          <stop offset="1" stopColor="#0a66c2" />
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="4.5" fill="url(#li-fill)" />
+      <path
+        fill="#fff"
+        d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zM7.119 20.452H3.555V9h3.564v11.452z"
+      />
+    </svg>
+  );
+}
+
 function Window({
   title,
   index,
@@ -352,7 +371,9 @@ export default function App() {
 
       <nav className="dock">
         {/* data-label: hover하면 위에 뜨는 유리 라벨 */}
-        <a href={profile.resume} target="_blank" rel="noreferrer" data-label="Resume" aria-label="Resume">📄</a>
+        <a href={profile.linkedin} target="_blank" rel="noreferrer" data-label="LinkedIn" aria-label="LinkedIn">
+          <LinkedInMark />
+        </a>
         <a href={profile.github} target="_blank" rel="noreferrer" data-label="GitHub" aria-label="GitHub">
           <GitHubMark />
         </a>
