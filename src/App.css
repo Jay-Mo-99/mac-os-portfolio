@@ -105,16 +105,18 @@
 .window-bar {
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  height: 36px;
+  height: 44px;
+  flex-shrink: 0; /* 본문이 길어도 타이틀 바가 눌려서 납작해지지 않게 */
+  padding: 0 80px; /* 가운데 제목이 신호등 버튼과 겹치지 않게 */
   background: rgba(240,240,245,.9);
   border-bottom: 1px solid rgba(0,0,0,.08);
 }
-.traffic { position: absolute; left: 12px; display: flex; gap: 8px; }
-.dot { width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; }
+.traffic { position: absolute; left: 18px; display: flex; gap: 8px; }
+.dot { width: 13px; height: 13px; border-radius: 50%; border: 0; padding: 0; }
 .dot.red { background: #ff5f57; cursor: pointer; }
 .dot.yellow { background: #cfcfd4; }
 .dot.green { background: #cfcfd4; }
-.window-title { font-size: 13px; font-weight: 600; }
+.window-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .window-body { overflow-y: auto; padding: 20px 24px; }
 
 .files { display: flex; gap: 16px; flex-wrap: wrap; }
@@ -174,6 +176,7 @@
   .sticky { display: none; }
   .hello h1 { font-size: 34px; }
   .icons { gap: 24px; }
+  .window-bar { padding: 0 68px; }
 }
 
 .about-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 80%; border-radius: 10px; margin-bottom: 16px; display: block; }
