@@ -18,7 +18,7 @@
   background:
     linear-gradient(180deg, rgba(60,70,110,.25), rgba(255,200,210,.1)),
     url("./assets/sky.webp") center 40% / cover no-repeat;
-  animation: cloud-drift 90s ease-in-out infinite alternate;
+  animation: cloud-drift 55s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes cloud-drift {
