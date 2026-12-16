@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { folders, profile, type Board, type Project } from "./data";
+import { folders, profile, type Board, type Content, type Project, type Shot } from "./data";
 import "./App.css";
 import torontoImg from "./assets/toronto-me.webp";
 import avatarImg from "./assets/avatar.webp";
@@ -88,7 +88,48 @@ function Window({
   );
 }
 
+// string[]이면 일반 불릿. ItemGroup이면 numbered(1, 2, 3) / sub(a, b 또는 불릿) 형식대로 표시
+function ItemList({ content, className }: { content: Content; className?: string }) {
+  if (Array.isArray(content)) {
+    return <ul className={className}>{content.map((t) => <li key={t}>{t}</li>)}</ul>;
+  }
+  const Tag = content.numbered ? "ol" : "ul";
+  const cls = ["steps", content.sub === "letter" && "lettered"].filter(Boolean).join(" ");
+  return (
+    <Tag className={cls}>
+      {content.items.map((s) =>
+        typeof s === "string" ? (
+          <li key={s}>{s}</li>
+        ) : (
+          <li key={s.label}>
+            {s.title ? (
+              <>
+                <strong>{s.label}</strong> → {s.title}
+              </>
+            ) : (
+              s.label
+            )}
+            {s.points && <ul>{s.points.map((t) => <li key={t}>{t}</li>)}</ul>}
+            {s.outcome && <p className="outcome">→ {s.outcome}</p>}
+          </li>
+        ),
+      )}
+    </Tag>
+  );
+}
+
 function ProjectDetail({ p }: { p: Project }) {
+  const diagram = p.diagram && (
+    <a href={p.diagram} target="_blank" rel="noreferrer" className="diagram">
+      <img src={p.diagram} alt={p.diagramAlt ?? `${p.title} diagram`} />
+    </a>
+  );
+  const shots = (list?: Shot[]) =>
+    list?.map((s) => (
+      <a key={s.src} href={s.src} target="_blank" rel="noreferrer" className="diagram shot">
+        <img src={s.src} alt={s.alt} loading="lazy" />
+      </a>
+    ));
   return (
     <article className="project">
       <h2>{p.title}</h2>
@@ -98,23 +139,27 @@ function ProjectDetail({ p }: { p: Project }) {
           <li key={s}>{s}</li>
         ))}
       </ul>
+      {diagram}
       <h3>Problem</h3>
-      <ul>{p.problem.map((t) => <li key={t}>{t}</li>)}</ul>
-      {p.diagram && (
-        <a href={p.diagram} target="_blank" rel="noreferrer" className="diagram">
-          <img src={p.diagram} alt={`${p.title} diagram`} />
-        </a>
-      )}
+      {shots(p.problemImages)}
+      <ItemList content={p.problem} />
       {p.cause && (
         <>
           <h3>Cause</h3>
-          <ul>{p.cause.map((t) => <li key={t}>{t}</li>)}</ul>
+          <ItemList content={p.cause} />
         </>
       )}
       <h3>Solution</h3>
-      <ul>{p.solution.map((t) => <li key={t}>{t}</li>)}</ul>
+      <ItemList content={p.solution} />
       <h3>Result</h3>
-      <ul className="results">{p.result.map((t) => <li key={t}>{t}</li>)}</ul>
+      {shots(p.resultImages)}
+      <ItemList content={p.result} className="results" />
+      {p.improvement && (
+        <>
+          <h3>Improvement</h3>
+          <ItemList content={p.improvement} />
+        </>
+      )}
       {p.note && <p className="note">{p.note}</p>}
       {p.links && (
         <p className="links">
