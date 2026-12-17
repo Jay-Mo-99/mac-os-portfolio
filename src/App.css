@@ -88,47 +88,39 @@
   gap: 5px;
 }
 .hello-text > * { line-height: 1.15; }
-.hello-avatar:hover, .hello-avatar:focus-visible { animation: avatar-hi .9s ease-in-out; }
-@keyframes avatar-hi {
-  0%, 100% { transform: rotate(0) translateY(0); }
-  25% { transform: rotate(-6deg) translateY(-3px); }
-  55% { transform: rotate(5deg) translateY(-3px); }
-  80% { transform: rotate(-2deg) translateY(0); }
+/* 호버하면 음악 듣는 것처럼 고개를 까딱이고 음표가 떠오른다 */
+.avatar-wrap { position: relative; flex: none; }
+.avatar-wrap .hello-avatar { display: block; }
+.avatar-wrap:hover .hello-avatar, .hello-avatar:focus-visible { animation: avatar-bob .9s ease-in-out infinite; }
+@keyframes avatar-bob {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  25% { transform: rotate(0) translateY(-3px); }
+  50% { transform: rotate(4deg) translateY(0); }
+  75% { transform: rotate(0) translateY(-3px); }
 }
-
-/* 눈동자: 호버하면 원래 눈동자를 덮고 새 눈동자가 굴러간다 */
-.eye {
+.note {
   position: absolute;
-  width: 7.4%;
-  height: 7%;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
+  top: 8%;
+  right: 4px;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(80,40,120,.45);
   opacity: 0;
   pointer-events: none;
 }
-.eye-l { left: 35.2%; top: 57.8%; background: rgb(228,218,228); }
-.eye-r { left: 64.6%; top: 57.6%; background: rgb(176,172,188); }
-.eye i {
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 70%; height: 78%;
-  margin: -39% 0 0 -35%;
-  border-radius: 50%;
-  background: #2f2833;
-}
-.hello-avatar:hover .eye, .hello-avatar:focus-visible .eye { opacity: 1; }
-.eye i { transform: translate(var(--x, 0), var(--y, 0)); transition: transform .08s linear; }
-/* 키보드로 포커스했을 때는 커서가 없으니 혼자 굴린다 */
-.hello-avatar:focus-visible:not(:hover) .eye i { animation: eye-roll 1.4s ease-in-out infinite; }
-@keyframes eye-roll {
-  0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-45%, 0); }
-  40% { transform: translate(-30%, -18%); }
-  60% { transform: translate(30%, -18%); }
-  80% { transform: translate(45%, 0); }
+.note.n2 { right: 18px; top: 2%; font-size: 15px; }
+.note.n3 { right: -2px; top: 20%; font-size: 13px; }
+.avatar-wrap:hover .note, .avatar-wrap:has(:focus-visible) .note { animation: note-float 1.8s ease-out infinite; }
+.avatar-wrap:hover .n2, .avatar-wrap:has(:focus-visible) .n2 { animation-delay: .6s; }
+.avatar-wrap:hover .n3, .avatar-wrap:has(:focus-visible) .n3 { animation-delay: 1.2s; }
+@keyframes note-float {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(4px, -40px) rotate(15deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hello-avatar:hover, .hello-avatar:hover .eye i { animation: none; }
+  .avatar-wrap:hover .hello-avatar, .hello-avatar:focus-visible, .avatar-wrap .note { animation: none; }
 }
 .hello-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hello-more {

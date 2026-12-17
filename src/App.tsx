@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type React from "react";
 import { folders, profile, type Board, type Content, type Figure, type Project, type Shot } from "./data";
 import "./App.css";
 import torontoImg from "./assets/toronto-me.webp";
@@ -55,29 +54,6 @@ function Glyph({ icon, alt, board }: { icon: string; alt: string; board?: Board 
   ) : (
     <span className="glyph">{icon}</span>
   );
-}
-
-// 눈동자가 마우스 쪽을 본다: 두 눈의 가운데에서 커서 방향을 재서 두 눈에 똑같이 넘긴다 (사시 방지)
-function lookAtCursor(e: React.MouseEvent<HTMLElement>) {
-  const eyes = e.currentTarget.querySelectorAll<HTMLElement>(".eye");
-  if (eyes.length < 2) return;
-  const a = eyes[0].getBoundingClientRect();
-  const b = eyes[1].getBoundingClientRect();
-  const dx = e.clientX - (a.left + b.right) / 2;
-  const dy = e.clientY - (a.top + a.bottom) / 2;
-  const reach = Math.min(Math.hypot(dx, dy) / 20, 1); // 가까우면 조금만, 멀면 끝까지
-  const angle = Math.atan2(dy, dx);
-  eyes.forEach((eye) => {
-    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 45}%`);
-    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 20}%`);
-  });
-}
-
-function lookAhead(e: React.MouseEvent<HTMLElement>) {
-  e.currentTarget.querySelectorAll<HTMLElement>(".eye").forEach((eye) => {
-    eye.style.removeProperty("--x");
-    eye.style.removeProperty("--y");
-  });
 }
 
 // GitHub 공식 마크 (Octicons mark-github). 옆 3D 이모지와 맞게 위에서 빛 받는 그라데이션
@@ -321,17 +297,19 @@ export default function App() {
 
       <div className="home">
       <section className="hello">
-        <button
-          className="hello-avatar"
-          onClick={() => open({ kind: "about" })}
-          onMouseMove={lookAtCursor}
-          onMouseLeave={lookAhead}
-          aria-label="About me"
-        >
-          <img src={avatarImg} alt="Jay's avatar" />
-          <span className="eye eye-l" aria-hidden="true"><i /></span>
-          <span className="eye eye-r" aria-hidden="true"><i /></span>
-        </button>
+        <div className="avatar-wrap">
+          <button
+            className="hello-avatar"
+            onClick={() => open({ kind: "about" })}
+            aria-label="About me"
+          >
+            <img src={avatarImg} alt="Jay's avatar" />
+          </button>
+          {/* 호버하면 음악 듣는 것처럼 음표가 떠오른다 */}
+          <span className="note n1" aria-hidden="true">♪</span>
+          <span className="note n2" aria-hidden="true">♫</span>
+          <span className="note n3" aria-hidden="true">♪</span>
+        </div>
         <div className="hello-text">
           <h1>{profile.name}</h1>
           <p className="status">● Open to web design &amp; development roles · {profile.location}</p>
