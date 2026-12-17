@@ -117,7 +117,9 @@
   background: #2f2833;
 }
 .hello-avatar:hover .eye, .hello-avatar:focus-visible .eye { opacity: 1; }
-.hello-avatar:hover .eye i, .hello-avatar:focus-visible .eye i { animation: eye-roll 1.4s ease-in-out infinite; }
+.eye i { transform: translate(var(--x, 0), var(--y, 0)); transition: transform .08s linear; }
+/* 키보드로 포커스했을 때는 커서가 없으니 혼자 굴린다 */
+.hello-avatar:focus-visible:not(:hover) .eye i { animation: eye-roll 1.4s ease-in-out infinite; }
 @keyframes eye-roll {
   0%, 100% { transform: translate(0, 0); }
   20% { transform: translate(-45%, 0); }

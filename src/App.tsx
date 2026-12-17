@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type React from "react";
 import { folders, profile, type Board, type Content, type Figure, type Project, type Shot } from "./data";
 import "./App.css";
 import torontoImg from "./assets/toronto-me.webp";
@@ -54,6 +55,26 @@ function Glyph({ icon, alt, board }: { icon: string; alt: string; board?: Board 
   ) : (
     <span className="glyph">{icon}</span>
   );
+}
+
+// 눈동자가 마우스 쪽을 본다: 눈마다 커서 방향을 재서 --x, --y(눈동자 크기 대비 %)로 넘긴다
+function lookAtCursor(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.querySelectorAll<HTMLElement>(".eye").forEach((eye) => {
+    const r = eye.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    const reach = Math.min(Math.hypot(dx, dy) / 12, 1); // 가까우면 조금만, 멀면 끝까지
+    const angle = Math.atan2(dy, dx);
+    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 45}%`);
+    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 20}%`);
+  });
+}
+
+function lookAhead(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.querySelectorAll<HTMLElement>(".eye").forEach((eye) => {
+    eye.style.removeProperty("--x");
+    eye.style.removeProperty("--y");
+  });
 }
 
 // GitHub 공식 마크 (Octicons mark-github). 옆 3D 이모지와 맞게 위에서 빛 받는 그라데이션
@@ -297,7 +318,13 @@ export default function App() {
 
       <div className="home">
       <section className="hello">
-        <button className="hello-avatar" onClick={() => open({ kind: "about" })} aria-label="About me">
+        <button
+          className="hello-avatar"
+          onClick={() => open({ kind: "about" })}
+          onMouseMove={lookAtCursor}
+          onMouseLeave={lookAhead}
+          aria-label="About me"
+        >
           <img src={avatarImg} alt="Jay's avatar" />
           <span className="eye eye-l" aria-hidden="true"><i /></span>
           <span className="eye eye-r" aria-hidden="true"><i /></span>
