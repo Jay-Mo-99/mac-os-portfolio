@@ -96,48 +96,37 @@
   80% { transform: rotate(-2deg) translateY(0); }
 }
 
-/* 눈: 호버하면 동글동글한 만화 눈이 튀어나와 커서를 따라본다 */
+/* 눈동자: 호버하면 원래 눈동자를 덮고 새 눈동자가 굴러간다 */
 .eye {
   position: absolute;
-  width: 17%;
-  height: 17%;
+  width: 7.4%;
+  height: 7%;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,.25), inset 0 -2px 3px rgba(0,0,0,.08);
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+  transform: translate(-50%, -50%);
+  opacity: 0;
   pointer-events: none;
 }
-.eye-l { left: 35.5%; top: 57%; }
-.eye-r { left: 64.5%; top: 57%; }
+.eye-l { left: 35.2%; top: 57.8%; background: rgb(228,218,228); }
+.eye-r { left: 64.6%; top: 57.6%; background: rgb(176,172,188); }
 .eye i {
   position: absolute;
   left: 50%; top: 50%;
-  width: 60%; height: 60%;
-  margin: -30% 0 0 -30%;
+  width: 70%; height: 78%;
+  margin: -39% 0 0 -35%;
   border-radius: 50%;
-  background: #141414;
-  transform: translate(var(--x, 0), var(--y, 0));
-  transition: transform .12s ease-out;
+  background: #2f2833;
 }
-.eye i::after {
-  content: "";
-  position: absolute;
-  top: 18%; right: 20%;
-  width: 26%; height: 26%;
-  border-radius: 50%;
-  background: #fff;
-}
-.hello-avatar:hover .eye, .hello-avatar:focus-visible .eye { transform: translate(-50%, -50%) scale(1); }
+.hello-avatar:hover .eye, .hello-avatar:focus-visible .eye { opacity: 1; }
+.eye i { transform: translate(var(--x, 0), var(--y, 0)); transition: transform .08s linear; }
 /* 키보드로 포커스했을 때는 커서가 없으니 혼자 굴린다 */
-.hello-avatar:focus-visible:not(:hover) .eye i { animation: eye-roll 1.6s ease-in-out infinite; }
+.hello-avatar:focus-visible:not(:hover) .eye i { animation: eye-roll 1.4s ease-in-out infinite; }
 @keyframes eye-roll {
   0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-30%, 0); }
-  50% { transform: translate(0, -30%); }
-  75% { transform: translate(30%, 0); }
+  20% { transform: translate(-45%, 0); }
+  40% { transform: translate(-30%, -18%); }
+  60% { transform: translate(30%, -18%); }
+  80% { transform: translate(45%, 0); }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .hello-avatar:hover, .hello-avatar:hover .eye i { animation: none; }
 }

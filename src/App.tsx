@@ -65,11 +65,11 @@ function lookAtCursor(e: React.MouseEvent<HTMLElement>) {
   const b = eyes[1].getBoundingClientRect();
   const dx = e.clientX - (a.left + b.right) / 2;
   const dy = e.clientY - (a.top + a.bottom) / 2;
-  const reach = Math.min(Math.hypot(dx, dy) / 30, 1); // 가까우면 조금만, 멀면 끝까지
+  const reach = Math.min(Math.hypot(dx, dy) / 20, 1); // 가까우면 조금만, 멀면 끝까지
   const angle = Math.atan2(dy, dx);
   eyes.forEach((eye) => {
-    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 32}%`);
-    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 32}%`);
+    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 45}%`);
+    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 20}%`);
   });
 }
 
