@@ -57,16 +57,19 @@ function Glyph({ icon, alt, board }: { icon: string; alt: string; board?: Board 
   );
 }
 
-// 눈동자가 마우스 쪽을 본다: 눈마다 커서 방향을 재서 --x, --y(눈동자 크기 대비 %)로 넘긴다
+// 눈동자가 마우스 쪽을 본다: 두 눈의 가운데에서 커서 방향을 재서 두 눈에 똑같이 넘긴다 (사시 방지)
 function lookAtCursor(e: React.MouseEvent<HTMLElement>) {
-  e.currentTarget.querySelectorAll<HTMLElement>(".eye").forEach((eye) => {
-    const r = eye.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const reach = Math.min(Math.hypot(dx, dy) / 12, 1); // 가까우면 조금만, 멀면 끝까지
-    const angle = Math.atan2(dy, dx);
-    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 45}%`);
-    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 20}%`);
+  const eyes = e.currentTarget.querySelectorAll<HTMLElement>(".eye");
+  if (eyes.length < 2) return;
+  const a = eyes[0].getBoundingClientRect();
+  const b = eyes[1].getBoundingClientRect();
+  const dx = e.clientX - (a.left + b.right) / 2;
+  const dy = e.clientY - (a.top + a.bottom) / 2;
+  const reach = Math.min(Math.hypot(dx, dy) / 30, 1); // 가까우면 조금만, 멀면 끝까지
+  const angle = Math.atan2(dy, dx);
+  eyes.forEach((eye) => {
+    eye.style.setProperty("--x", `${Math.cos(angle) * reach * 32}%`);
+    eye.style.setProperty("--y", `${Math.sin(angle) * reach * 32}%`);
   });
 }
 
