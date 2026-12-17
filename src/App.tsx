@@ -93,6 +93,16 @@ function LinkedInMark() {
   );
 }
 
+// 메일: 봉투
+function MailMark() {
+  return (
+    <svg className="dock-svg" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="4.5" width="20" height="15" rx="3" fill="#8a6ad8" />
+      <path fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="m5.5 8.5 6.5 5 6.5-5" />
+    </svg>
+  );
+}
+
 function Window({
   title,
   index,
@@ -285,13 +295,16 @@ export default function App() {
         <span className="clock">{clock}</span>
       </header>
 
+      <div className="home">
       <section className="hello">
         <button className="hello-avatar" onClick={() => open({ kind: "about" })} aria-label="About me">
           <img src={avatarImg} alt="Jay's avatar" />
+          <span className="eye eye-l" aria-hidden="true"><i /></span>
+          <span className="eye eye-r" aria-hidden="true"><i /></span>
         </button>
         <div className="hello-text">
-          <p className="status">● Open to web design &amp; development roles · {profile.location}</p>
           <h1>{profile.name}</h1>
+          <p className="status">● Open to web design &amp; development roles · {profile.location}</p>
           <p>I design and build what people actually use.</p>
           <button className="hello-more" onClick={() => open({ kind: "about" })}>More about me →</button>
         </div>
@@ -313,6 +326,7 @@ export default function App() {
           </button>
         ))}
       </main>
+      </div>
 
       <aside className="sticky">
         <p>More projects (Shelfie, Blink-FIT) are moving in soon.</p>
@@ -330,17 +344,18 @@ export default function App() {
                 <p className="subtitle">{profile.role} · {profile.location}</p>
                 {profile.about.map((t) => <p key={t}>{t}</p>)}
                 <h3>Stack</h3>
-                <ul className="chips">{profile.stack.map((s) => <li key={s}>{s}</li>)}</ul>
+                {profile.stack.map((g) => (
+                  <div className="stack-group" key={g.group}>
+                    <span className="stack-label">{g.group}</span>
+                    <ul className="chips">{g.items.map((s) => <li key={s}>{s}</li>)}</ul>
+                  </div>
+                ))}
                 <h3>Links</h3>
-                <p>
-                  <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-                  {" · "}
-                  <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-                  {" · "}
-                  <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
-                  {" · "}
-                  <a href={`mailto:${profile.email}`}>{profile.email}</a>
-                </p>
+                <div className="link-row">
+                  <a href={profile.github} target="_blank" rel="noreferrer"><GitHubMark />GitHub</a>
+                  <a href={profile.linkedin} target="_blank" rel="noreferrer"><LinkedInMark />LinkedIn</a>
+                  <a href={`mailto:${profile.email}`} title={profile.email}><MailMark />Email</a>
+                </div>
               </article>
             </Window>
           );

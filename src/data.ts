@@ -388,15 +388,19 @@ export const folders: Folder[] = [
 
 export const profile = {
   name: "Jay Mo",
-  role: "Web Designer & Frontend Developer",
+  role: "Designer & Developer",
   location: "Toronto, Canada",
   github: "https://github.com/Jay-Mo-99",
   email: "jay.mo.dev@gmail.com",
   linkedin: "https://www.linkedin.com/in/jay-mo/",
   resume: "/Jay-Mo-Web-Designer-Resume.pdf",
   about: [
-    "Web designer who builds websites people actually use.",
-    "I design in Figma and build in WordPress and React. At the Church of St. Timothy in Toronto I redesign the site, run its SEO, produce video and graphics, and automate the boring parts.",
+    "I design and build what people actually use — from the Figma file to the shipped code.",
+    "At the Church of St. Timothy in Toronto I redesigned the website (visitors 3.3x), cut its load time from 13.6s to 3.3s, and wrote an automation with Google Apps Script and the Gemini API that turns 15–20 hours of manual posting into under one. I also build React apps like Fridge Master.",
   ],
-  stack: ["Figma", "WordPress (Elementor)", "HTML", "CSS", "JavaScript", "React", "GSAP", "Canva", "Google Site Kit"],
+  stack: [
+    { group: "Design", items: ["Figma", "Canva"] },
+    { group: "Build", items: ["React", "JavaScript", "HTML", "CSS", "GSAP", "WordPress"] },
+    { group: "Automate", items: ["Google Apps Script", "Gemini API", "REST APIs"] },
+  ],
 };
