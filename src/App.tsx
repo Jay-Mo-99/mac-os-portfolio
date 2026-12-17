@@ -280,16 +280,21 @@ export default function App() {
         <span className="brand">● {profile.name}</span>
         <button onClick={() => open({ kind: "about" })}>About</button>
         <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-        <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
         <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
         <a href={`mailto:${profile.email}`}>Contact</a>
         <span className="clock">{clock}</span>
       </header>
 
       <section className="hello">
-        <p className="status">● Open to web design &amp; frontend roles · {profile.location}</p>
-        <h1>Hi, I'm Jay.</h1>
-        <p>{profile.about[0]}</p>
+        <button className="hello-avatar" onClick={() => open({ kind: "about" })} aria-label="About me">
+          <img src={avatarImg} alt="Jay's avatar" />
+        </button>
+        <div className="hello-text">
+          <p className="status">● Open to web design &amp; development roles · {profile.location}</p>
+          <h1>{profile.name}</h1>
+          <p>I design and build what people actually use.</p>
+          <button className="hello-more" onClick={() => open({ kind: "about" })}>More about me →</button>
+        </div>
       </section>
 
       <main className="icons">
@@ -307,14 +312,9 @@ export default function App() {
             <span className="label">{f.label}</span>
           </button>
         ))}
-        <button className="icon" onClick={() => open({ kind: "about" })}>
-          <Glyph icon={avatarImg} alt="Jay's avatar" />
-          <span className="label">About Me</span>
-        </button>
       </main>
 
       <aside className="sticky">
-        <strong>🚧 Work in progress</strong>
         <p>More projects (Shelfie, Blink-FIT) are moving in soon.</p>
       </aside>
 
