@@ -15,6 +15,7 @@ export type Project = {
   diagram?: string; // public 폴더 기준 경로. 항상 본문 맨 위(Problem 앞)에 표시
   diagramAlt?: string; // 다이어그램 alt 텍스트 (없으면 "제목 diagram")
   problemImages?: Shot[]; // Problem 소제목 바로 아래, 목록 위에 표시
+  solutionImages?: Shot[]; // Solution 소제목 바로 아래, 목록 위에 표시
   resultImages?: Shot[]; // Result 소제목 바로 아래, 목록 위에 표시
   solution: Content;
   result: Content;
@@ -64,17 +65,22 @@ export const folders: Folder[] = [
         heading: "St. Timothy Website Redesign",
         subtitle: "Visitors grew from 283 to 921 (3.3x)",
         meta: [
-          "Web design, WordPress build",
-          "Logo by the church's rector",
+          "WordPress (Elementor) site redesign and rebuild",
           "2026",
           { label: "Live site", url: "https://sttimothy.ca" },
         ],
         xrefs: { "Email to WP": "email-to-wp" },
         icon: "🎨",
-        stack: [],
-        diagram: "/screenshots/before-after-desktop.png",
+        stack: ["WordPress", "Elementor", "ACF", "Figma", "Relume", "Rank Math", "Google Site Kit"],
+        diagram: "/screenshots/program-info-system.png",
         diagramAlt:
-          "Homepage before and after on desktop. Before: an altar photo with a dark caption box and no buttons. After: the church building at dusk with \"You belong here at St. Timothy's\", service times, and Visit and Get Involved buttons.",
+          "Diagram: 1. Program information from a notice board, word of mouth, paper flyers, and scattered web pages is collected in one place, Get Involved, which uses one post format built with ACF. 2. Programs are sorted into 4 categories: Learning, Community, Volunteering, and Children. 3. The seasonal guide (Fall, Winter) is emailed to Email to WP (AI automation). 4. Email to WP creates post drafts in Get Involved.",
+        solutionImages: [
+          {
+            src: "/screenshots/before-after-desktop.png",
+            alt: "Homepage before and after on desktop. Before: an altar photo with a dark caption box and no buttons. After: the church building at dusk with \"You belong here at St. Timothy's\", service times, and Visit and Get Involved buttons.",
+          },
+        ],
         problem: {
           numbered: true,
           bold: true,
@@ -112,12 +118,6 @@ export const folders: Folder[] = [
               points: [
                 "Sorted programs into Learning, Community, Volunteering, and Children, with one post format built in ACF",
                 "Built Email to WP to turn seasonal guides into post drafts",
-              ],
-              images: [
-                {
-                  src: "/screenshots/program-info-system.png",
-                  alt: "Diagram: 1. Program information from a notice board, word of mouth, paper flyers, and scattered web pages is collected in one place, Get Involved, which uses one post format built with ACF. 2. Programs are sorted into 4 categories: Learning, Community, Volunteering, and Children. 3. The seasonal guide (Fall, Winter) is emailed to Email to WP (AI automation). 4. Email to WP creates post drafts in Get Involved.",
-                },
               ],
             },
             {

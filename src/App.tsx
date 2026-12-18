@@ -3,6 +3,7 @@ import { folders, profile, type Board, type Content, type Figure, type Project, 
 import "./App.css";
 import torontoImg from "./assets/toronto-me.webp";
 import avatarImg from "./assets/avatar.webp";
+import avatarClosedImg from "./assets/avatar-closed.webp";
 
 type Win =
   | { kind: "folder"; id: string }
@@ -245,6 +246,7 @@ function ProjectDetail({ p, onOpen }: { p: Project; onOpen: (id: string) => void
         </>
       )}
       <h3>Solution</h3>
+      {shots(p.solutionImages)}
       <ItemList content={p.solution} text={text} />
       <h3>Result</h3>
       {shots(p.resultImages)}
@@ -304,14 +306,13 @@ export default function App() {
             aria-label="About me"
           >
             <img src={avatarImg} alt="Jay's avatar" />
-            {/* 호버하면 눈을 감는다: 눈 위를 피부색으로 덮고 감은 눈 선을 그린다 */}
-            <span className="lid lid-l" aria-hidden="true" />
-            <span className="lid lid-r" aria-hidden="true" />
+            {/* 호버하면 눈 감은 얼굴로 바뀐다 */}
+            <img className="avatar-closed" src={avatarClosedImg} alt="" aria-hidden="true" />
           </button>
           {/* 호버하면 음악 듣는 것처럼 음표가 떠오른다 */}
-          <span className="note n1" aria-hidden="true">♪</span>
-          <span className="note n2" aria-hidden="true">♫</span>
-          <span className="note n3" aria-hidden="true">♪</span>
+          <span className="music-note n1" aria-hidden="true">♪</span>
+          <span className="music-note n2" aria-hidden="true">♫</span>
+          <span className="music-note n3" aria-hidden="true">♪</span>
         </div>
         <div className="hello-text">
           <h1>{profile.name}</h1>

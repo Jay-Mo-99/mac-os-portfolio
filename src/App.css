@@ -98,7 +98,7 @@
   50% { transform: rotate(4deg) translateY(0); }
   75% { transform: rotate(0) translateY(-3px); }
 }
-.note {
+.music-note {
   position: absolute;
   top: 8%;
   right: 4px;
@@ -109,9 +109,9 @@
   opacity: 0;
   pointer-events: none;
 }
-.note.n2 { right: 18px; top: 2%; font-size: 15px; }
-.note.n3 { right: -2px; top: 20%; font-size: 13px; }
-.avatar-wrap:hover .note, .avatar-wrap:has(:focus-visible) .note { animation: note-float 1.8s ease-out infinite; }
+.music-note.n2 { right: 18px; top: 2%; font-size: 15px; }
+.music-note.n3 { right: -2px; top: 20%; font-size: 13px; }
+.avatar-wrap:hover .music-note, .avatar-wrap:has(:focus-visible) .music-note { animation: note-float 1.8s ease-out infinite; }
 .avatar-wrap:hover .n2, .avatar-wrap:has(:focus-visible) .n2 { animation-delay: .6s; }
 .avatar-wrap:hover .n3, .avatar-wrap:has(:focus-visible) .n3 { animation-delay: 1.2s; }
 @keyframes note-float {
@@ -120,29 +120,21 @@
   100% { opacity: 0; transform: translate(4px, -40px) rotate(15deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .avatar-wrap:hover .hello-avatar, .hello-avatar:focus-visible, .avatar-wrap .note { animation: none; }
+  .avatar-wrap:hover .hello-avatar, .hello-avatar:focus-visible, .avatar-wrap .music-note { animation: none; }
 }
 .hello-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* 감은 눈 */
-.lid {
-  position: absolute;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scaleY(.2);
-  opacity: 0;
-  transition: opacity .15s, transform .15s;
-  pointer-events: none;
+/* 눈 감은 얼굴: 호버하면 위에 겹쳐서 서서히 나타난다 */
+.hello-avatar .avatar-closed {
+  position: absolute; inset: 0; opacity: 0;
+  transition: opacity .25s ease;
+  animation: avatar-blink 6s infinite; /* 평소엔 6초마다 눈 깜빡 */
 }
-.lid-l { left: 35%; top: 58%; width: 18.5%; height: 9.5%; background: linear-gradient(rgb(222,192,206), rgb(223,186,201)); }
-.lid-r { left: 65%; top: 58.2%; width: 17.5%; height: 10%; background: linear-gradient(rgb(138,111,114), rgb(130,98,101)); }
-.lid::after {
-  content: "";
-  position: absolute;
-  left: 18%; right: 18%;
-  top: 10%; height: 45%;
-  border-bottom: 1.5px solid #3b2a33;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+@keyframes avatar-blink {
+  0%, 95%, 100% { opacity: 0; }
+  96.5%, 97.5% { opacity: 1; }
 }
-.avatar-wrap:hover .lid, .hello-avatar:focus-visible .lid { opacity: 1; transform: translate(-50%, -50%) scaleY(1); }
+.avatar-wrap:hover .avatar-closed, .hello-avatar:focus-visible .avatar-closed { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hello-avatar .avatar-closed { animation: none; } }
 .hello-more {
   padding: 0;
   background: none;
