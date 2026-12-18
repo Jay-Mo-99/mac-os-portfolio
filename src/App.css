@@ -127,14 +127,8 @@
 .hello-avatar .avatar-closed {
   position: absolute; inset: 0; opacity: 0;
   transition: opacity .25s ease;
-  animation: avatar-blink 6s infinite; /* 평소엔 6초마다 눈 깜빡 */
 }
-@keyframes avatar-blink {
-  0%, 95%, 100% { opacity: 0; }
-  96.5%, 97.5% { opacity: 1; }
-}
-.avatar-wrap:hover .avatar-closed, .hello-avatar:focus-visible .avatar-closed { animation: none; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .hello-avatar .avatar-closed { animation: none; } }
+.avatar-wrap:hover .avatar-closed, .hello-avatar:focus-visible .avatar-closed { opacity: 1; }
 .hello-more {
   padding: 0;
   background: none;
