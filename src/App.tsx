@@ -304,6 +304,9 @@ export default function App() {
             aria-label="About me"
           >
             <img src={avatarImg} alt="Jay's avatar" />
+            {/* 호버하면 눈을 감는다: 눈 위를 피부색으로 덮고 감은 눈 선을 그린다 */}
+            <span className="lid lid-l" aria-hidden="true" />
+            <span className="lid lid-r" aria-hidden="true" />
           </button>
           {/* 호버하면 음악 듣는 것처럼 음표가 떠오른다 */}
           <span className="note n1" aria-hidden="true">♪</span>

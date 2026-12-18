@@ -123,6 +123,26 @@
   .avatar-wrap:hover .hello-avatar, .hello-avatar:focus-visible, .avatar-wrap .note { animation: none; }
 }
 .hello-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 감은 눈 */
+.lid {
+  position: absolute;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scaleY(.2);
+  opacity: 0;
+  transition: opacity .15s, transform .15s;
+  pointer-events: none;
+}
+.lid-l { left: 35%; top: 58%; width: 18.5%; height: 9.5%; background: linear-gradient(rgb(222,192,206), rgb(223,186,201)); }
+.lid-r { left: 65%; top: 58.2%; width: 17.5%; height: 10%; background: linear-gradient(rgb(138,111,114), rgb(130,98,101)); }
+.lid::after {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%;
+  top: 10%; height: 45%;
+  border-bottom: 1.5px solid #3b2a33;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.avatar-wrap:hover .lid, .hello-avatar:focus-visible .lid { opacity: 1; transform: translate(-50%, -50%) scaleY(1); }
 .hello-more {
   padding: 0;
   background: none;
